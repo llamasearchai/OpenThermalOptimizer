@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  openthermaloptimizer-dev:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: development
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=development
+      - DEBUG=true
+      - DATABASE_URL=postgresql://oto_user:oto_password@postgres:5432/openthermaloptimizer
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ..:/app
+      - /app/__pycache__
+      - /app/.pytest_cache
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - oto-dev-network
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=openthermaloptimizer
+      - POSTGRES_USER=oto_user
+      - POSTGRES_PASSWORD=oto_password
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - oto-dev-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_dev_data:/data
+    networks:
+      - oto-dev-network
+
+volumes:
+  postgres_dev_data:
+  redis_dev_data:
+
+networks:
+  oto-dev-network:
+    driver: bridge

@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  openthermaloptimizer:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: production
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - DATABASE_URL=postgresql://oto_user:oto_password@postgres:5432/openthermaloptimizer
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ../data:/app/data
+      - ../logs:/app/logs
+      - ../models:/app/models
+      - ../output:/app/output
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+    networks:
+      - oto-network
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=openthermaloptimizer
+      - POSTGRES_USER=oto_user
+      - POSTGRES_PASSWORD=oto_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    networks:
+      - oto-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - oto-network
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: production
+    command: celery -A openthermaloptimizer.worker worker --loglevel=info
+    environment:
+      - ENVIRONMENT=production
+      - DATABASE_URL=postgresql://oto_user:oto_password@postgres:5432/openthermaloptimizer
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ../data:/app/data
+      - ../logs:/app/logs
+      - ../models:/app/models
+      - ../output:/app/output
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+    networks:
+      - oto-network
+
+  scheduler:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: production
+    command: celery -A openthermaloptimizer.worker beat --loglevel=info
+    environment:
+      - ENVIRONMENT=production
+      - DATABASE_URL=postgresql://oto_user:oto_password@postgres:5432/openthermaloptimizer
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ../data:/app/data
+      - ../logs:/app/logs
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+    networks:
+      - oto-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  oto-network:
+    driver: bridge

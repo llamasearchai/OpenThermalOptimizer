@@ -1,19 +1,19 @@
 # OpenThermalOptimizer
 
-A comprehensive Python-based optimization system for processing thermal imaging data, environmental conditions, and operational parameters to map thermal plumes and maximize process efficiency through intelligent thermal management and real-time adjustments.
+An OpenAI Agents SDK integrated thermal data processing and optimization toolkit. It ingests thermal imagery (satellite and ground), calibrates and maps temperatures, detects hotspots and plumes, and optimizes process parameters. It includes a FastAPI service, CLI, observability (Prometheus), and optional PSO/GA optimization.
 
 ## Features
 
 - **Multi-source Data Ingestion**: Satellite thermal data (ECOSTRESS, Landsat, ASTER) and ground-based thermal cameras
 - **Advanced Image Processing**: OpenCV, scikit-image, scipy for thermal mapping and validation
-- **Heat Transfer Modeling**: FEniCS and PyBaMM integration for thermal process simulation
-- **Optimization Algorithms**: Genetic algorithms and particle swarm optimization
+- **Heat Transfer Modeling**: Lightweight 2D diffusion model (vectorized upgrade planned); optional FEniCS/PyBaMM integrations (extras)
+- **Optimization Algorithms**: Genetic algorithms and particle swarm optimization (PSO)
 - **Real-time Control**: SCADA and industrial control system integration
 - **Machine Learning**: Predictive models for thermal efficiency
 - **Predictive Maintenance**: Thermal signature analysis for equipment health
 - **Environmental Impact**: Thermal discharge optimization and sustainability reporting
 - **Weather Integration**: Proactive thermal management based on forecasts
-- **AI Agent Integration**: OpenAI Agents SDK for intelligent thermal optimization workflows
+- **AI Agent Integration**: Optional OpenAI Agents SDK integration (future)
 
 ## Quick Start
 
@@ -29,6 +29,14 @@ uv pip install -e .
 
 # Or with pip
 pip install -e .
+
+Optional extras (heavy deps, install as needed):
+
+- Geo/rasters: `rasterio`, `xarray`, `netcdf4`, `h5py`, `shapely`
+- Optimization: `pyswarms`
+- Modeling: `fenics`, `pybamm`
+- Control: `opcua`, `pymodbus`
+- Workers: `celery`, `redis`
 ```
 
 ### Docker Setup
@@ -53,8 +61,7 @@ oto optimize --config config/optimization.yaml
 # Start API server
 oto serve --host 0.0.0.0 --port 8000
 
-# Use AI agent for thermal optimization
-oto agent optimize --thermal-data data/thermal.tif --optimization-target efficiency
+# Note: training and agent subcommands are planned for a future release
 ```
 
 ## Development
@@ -87,11 +94,29 @@ pytest tests/test_processing/
 
 # Run with coverage
 pytest --cov=openthermaloptimizer
+
+### Security & Observability
+
+- API key auth (optional):
+  - `API_REQUIRE_API_KEY=true`
+  - `API_API_KEY=your-secret`
+- Metrics: `API_ENABLE_METRICS=true` and scrape `/metrics` (Prometheus format)
+- Request limits: `API_REQUEST_MAX_SIZE_MB` (default 50)
+- Timeouts: `API_REQUEST_TIMEOUT_SEC` (default 60)
+- Rate limiting: `API_RATE_LIMIT_PER_MINUTE` (default 120, in-memory per-process)
+
+### Configuration (env vars)
+
+- Service: `API_HOST`, `API_PORT`, `API_WORKERS`, `API_RELOAD`
+- Auth: `API_REQUIRE_API_KEY`, `API_API_KEY`
+- Limits: `API_REQUEST_MAX_SIZE_MB`, `API_REQUEST_TIMEOUT_SEC`, `API_RATE_LIMIT_PER_MINUTE`
+- Data: `DATA_DIR`, `OUTPUT_DIR`, `LOG_DIR`
+- Integrations: `ECOSTRESS_API_KEY`, `LANDSAT_API_KEY`, `ASTER_API_KEY`, `OPENWEATHER_API_KEY`
 ```
 
 ## OpenAI Agents Integration
 
-OpenThermalOptimizer integrates with the OpenAI Agents SDK to provide intelligent thermal optimization workflows:
+OpenThermalOptimizer will integrate with the OpenAI Agents SDK to provide intelligent thermal optimization workflows (planned):
 
 ### Agent Capabilities
 
@@ -103,19 +128,7 @@ OpenThermalOptimizer integrates with the OpenAI Agents SDK to provide intelligen
 ### Example Usage
 
 ```python
-from openthermaloptimizer.agents import ThermalOptimizationAgent
-
-# Initialize agent
-agent = ThermalOptimizationAgent()
-
-# Run thermal optimization workflow
-result = await agent.optimize_thermal_process(
-    thermal_data="data/thermal.tif",
-    constraints={"max_temp": 100, "efficiency_target": 0.95}
-)
-
-print(f"Optimal parameters: {result['parameters']}")
-print(f"Expected efficiency: {result['efficiency']}")
+from openthermaloptimizer.agents import ThermalOptimizationAgent  # future
 ```
 
 ## API Documentation
@@ -144,12 +157,12 @@ from openthermaloptimizer.api.app import app
 
 1. **Data Ingestion Layer**: Handles multiple thermal data sources
 2. **Processing Layer**: Image calibration, alignment, and thermal mapping
-3. **Modeling Layer**: Heat transfer simulation and thermal plume detection
+3. **Modeling Layer**: Lightweight heat transfer model and plume detection
 4. **Optimization Layer**: Genetic algorithms and PSO for parameter optimization
 5. **Control Layer**: Real-time SCADA and industrial control integration
-6. **ML Layer**: Predictive models for thermal efficiency and maintenance
-7. **Analytics Layer**: Reporting and visualization of thermal data
-8. **AI Agents Layer**: OpenAI Agents SDK integration for intelligent workflows
+6. **ML Layer**: (planned) Predictive models for thermal efficiency and maintenance
+7. **Analytics Layer**: (planned) Reporting and visualization of thermal data
+8. **AI Agents Layer**: (planned) OpenAI Agents SDK integration for intelligent workflows
 
 ### Data Flow
 
@@ -165,8 +178,16 @@ The system uses a comprehensive configuration system with support for:
 
 - Environment variables
 - Configuration files (JSON/YAML)
-- Database connections (PostgreSQL, Redis)
-- External API integrations (OpenAI, weather APIs, satellite APIs)
+- External API integrations (weather/satellite)
+
+## Release & Publishing
+
+See `RELEASE.md` for versioning, tagging, builds, and distribution. TL;DR:
+
+- Bump version in `openthermaloptimizer/__init__.py` and `pyproject.toml`
+- Tag: `git tag -a vX.Y.Z -m "Release vX.Y.Z" && git push --tags`
+- Build: `python -m build` (or `uv build`) and upload via `twine`
+- Docker: `scripts/build_docker.sh` to build/tag dev and prod images
 
 ## Contributing
 

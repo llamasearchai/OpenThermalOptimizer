@@ -1,4 +1,8 @@
-"""CLI commands for OpenThermalOptimizer."""
+"""CLI commands for OpenThermalOptimizer.
+
+Use lazy imports inside commands to avoid requiring optional heavy
+dependencies at CLI import time (for help, listing, etc.).
+"""
 
 import asyncio
 import logging
@@ -12,6 +16,7 @@ from ..analytics.reports import ReportGenerator
 from ..ingestion.satellite import SatelliteDataService
 from ..ml.training import ModelTrainer
 from ..optimization.genetic import GeneticOptimizer
+from ..optimization.pso import PSOOptimizer
 from ..processing.calibration import ThermalCalibration
 from ..processing.thermal_map import ThermalMapper
 from ..processing.validation import TemperatureValidator
@@ -64,6 +69,9 @@ def process(
         click.echo("Error: At least one data source (--satellite-data or --ground-data) must be provided")
         ctx.exit(1)
 
+    # Lazy imports to avoid optional deps unless needed
+    from ..processing.thermal_map import ThermalMapper
+
     config = ctx.obj['config']
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -79,7 +87,7 @@ def process(
                 ctx.exit(1)
 
         # Initialize thermal mapper
-        thermal_mapper = ThermalMapper(config.processing.dict())
+        thermal_mapper = ThermalMapper(config.processing.model_dump())
 
         results = {}
 
@@ -120,6 +128,9 @@ def process(
         # Save results
         output_file = output_dir / f"thermal_processing_results.{output_format}"
         save_results(results, output_file, output_format)
+
+        # Generate processing report
+        ReportGenerator(output_dir).generate_processing_report(results)
 
         click.echo(f"Processing complete. Results saved to {output_file}")
 
@@ -163,12 +174,15 @@ def calibrate(
 ):
     """Calibrate thermal data using reference temperature measurements."""
 
+    # Lazy imports to avoid optional deps unless needed
+    from ..processing.calibration import ThermalCalibration
+
     config = ctx.obj['config']
     output_dir.mkdir(parents=True, exist_ok=True)
 
     try:
         # Initialize calibration service
-        calibration = ThermalCalibration(config.processing.dict())
+        calibration = ThermalCalibration(config.processing.model_dump())
 
         # Load thermal data
         click.echo(f"Loading thermal data: {thermal_data}")
@@ -293,10 +307,12 @@ def optimize(
 
         # Initialize optimizer
         if algorithm == 'genetic':
-            optimizer = GeneticOptimizer(config.optimization.dict())
+            # Lazy import to avoid requiring deap unless used
+            from ..optimization.genetic import GeneticOptimizer
+            optimizer = GeneticOptimizer(config.optimization.model_dump())
         else:
             from ..optimization.pso import PSOOptimizer
-            optimizer = PSOOptimizer(config.optimization.dict())
+            optimizer = PSOOptimizer(config.optimization.model_dump())
 
         # Define optimization problem
         def objective_function(params):
@@ -350,6 +366,9 @@ def optimize(
         # Save results
         results_file = output_dir / f"{algorithm}_optimization_results.json"
         save_results(results, results_file, 'json')
+
+        # Generate optimization report
+        ReportGenerator(output_dir).generate_optimization_report(results)
 
         click.echo(f"Optimization complete!")
         click.echo(f"Best thermal efficiency: {-best_fitness:.4f}")
@@ -410,7 +429,7 @@ def train(
 
     try:
         # Initialize trainer
-        trainer = ModelTrainer(config.ml.dict())
+        trainer = ModelTrainer(config.ml.model_dump())
 
         click.echo(f"Training {model_type} model with data from {training_data}")
         click.echo(f"Training parameters: epochs={epochs}, batch_size={batch_size}")
@@ -433,8 +452,8 @@ def train(
 
         click.echo(f"Training complete!")
         click.echo(f"Model saved to {model_file}")
-        click.echo(f"Training accuracy: {metrics.get('accuracy', 'N/A')}")
-        click.echo(f"Validation accuracy: {metrics.get('val_accuracy', 'N/A')}")
+        click.echo(f"Training RMSE: {metrics.get('rmse', 'N/A')}")
+        click.echo(f"R²: {metrics.get('r2', 'N/A')}")
         click.echo(f"Training metrics saved to {metrics_file}")
 
     except Exception as e:
@@ -470,12 +489,15 @@ def validate(
 ):
     """Validate thermal data accuracy against reference measurements."""
 
+    # Lazy import validator
+    from ..processing.validation import TemperatureValidator
+
     config = ctx.obj['config']
     output_dir.mkdir(parents=True, exist_ok=True)
 
     try:
         # Initialize validator
-        validator = TemperatureValidator(config.processing.dict())
+        validator = TemperatureValidator(config.processing.model_dump())
 
         # Load thermal data
         click.echo(f"Loading thermal data: {thermal_data}")

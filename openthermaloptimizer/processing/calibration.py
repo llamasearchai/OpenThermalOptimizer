@@ -5,7 +5,20 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 from scipy.optimize import curve_fit
-from sklearn.metrics import mean_squared_error, r2_score
+try:  # Optional dependency; provide fallbacks
+    from sklearn.metrics import mean_squared_error, r2_score  # type: ignore
+except Exception:
+    def mean_squared_error(y_true, y_pred):
+        y_true = np.asarray(y_true, dtype=float)
+        y_pred = np.asarray(y_pred, dtype=float)
+        return float(np.mean((y_true - y_pred) ** 2))
+
+    def r2_score(y_true, y_pred):
+        y_true = np.asarray(y_true, dtype=float)
+        y_pred = np.asarray(y_pred, dtype=float)
+        ss_res = np.sum((y_true - y_pred) ** 2)
+        ss_tot = np.sum((y_true - np.mean(y_true)) ** 2)
+        return float(1 - ss_res / ss_tot) if ss_tot != 0 else 0.0
 
 from ..exceptions import ProcessingError
 from ..utils import convert_temperature, timer
@@ -45,7 +58,7 @@ class ThermalCalibration:
             # Apply emissivity correction
             corrected_radiance = corrected_radiance / emissivity
 
-            # Convert to brightness temperature using Planck's law
+            # Convert to brightness temperature using Planck's law (Kelvin)
             c1 = 2 * h * c**2
             c2 = h * c / k
 
@@ -53,11 +66,7 @@ class ThermalCalibration:
             corrected_radiance = np.maximum(corrected_radiance, 1e-10)
 
             temperature = c2 / (wavelength * np.log((c1 / (corrected_radiance * wavelength**5)) + 1))
-
-            # Convert from Kelvin to configured unit
-            target_unit = self.config.get('temperature_unit', 'fahrenheit')
-            if target_unit.lower() != 'kelvin':
-                temperature = convert_temperature(temperature, 'kelvin', target_unit)
+            # Always return Kelvin for physical correctness; callers can convert
 
             return temperature
 
@@ -81,8 +90,10 @@ class ThermalCalibration:
             reference_temps = []
 
             for x, y, temp in reference_temperatures:
-                if 0 <= x < thermal_data.shape[1] and 0 <= y < thermal_data.shape[0]:
-                    reference_pixels.append(thermal_data[y, x])
+                # Convert coordinates to integers for indexing
+                x_int, y_int = int(x), int(y)
+                if 0 <= x_int < thermal_data.shape[1] and 0 <= y_int < thermal_data.shape[0]:
+                    reference_pixels.append(thermal_data[y_int, x_int])
                     reference_temps.append(temp)
 
             if len(reference_pixels) < 2:

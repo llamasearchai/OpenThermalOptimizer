@@ -11,13 +11,13 @@ class TestThermalMapper:
 
     def test_thermal_mapper_initialization(self, config):
         """Test thermal mapper initialization."""
-        mapper = ThermalMapper(config.processing.dict())
+        mapper = ThermalMapper(config.processing.model_dump())
 
         assert mapper.config is not None
 
     def test_create_thermal_map(self, config, sample_thermal_data):
         """Test thermal map creation."""
-        mapper = ThermalMapper(config.processing.dict())
+        mapper = ThermalMapper(config.processing.model_dump())
 
         thermal_map = mapper.create_thermal_map(sample_thermal_data)
 
@@ -36,7 +36,7 @@ class TestThermalMapper:
 
     def test_detect_hotspots_statistical(self, config, sample_thermal_data):
         """Test statistical hotspot detection."""
-        mapper = ThermalMapper(config.processing.dict())
+        mapper = ThermalMapper(config.processing.model_dump())
 
         hotspots = mapper.detect_hotspots(sample_thermal_data, method='statistical')
 
@@ -55,7 +55,7 @@ class TestThermalMapper:
 
     def test_detect_thermal_plumes(self, config, sample_thermal_data):
         """Test thermal plume detection."""
-        mapper = ThermalMapper(config.processing.dict())
+        mapper = ThermalMapper(config.processing.model_dump())
 
         plumes = mapper.detect_thermal_plumes(sample_thermal_data)
 
@@ -73,7 +73,7 @@ class TestThermalMapper:
 
     def test_create_temperature_contours(self, config, sample_thermal_data):
         """Test temperature contour creation."""
-        mapper = ThermalMapper(config.processing.dict())
+        mapper = ThermalMapper(config.processing.model_dump())
 
         contours = mapper.create_temperature_contours(sample_thermal_data)
 
@@ -90,7 +90,7 @@ class TestThermalMapper:
 
     def test_merge_thermal_maps(self, config, sample_thermal_data):
         """Test thermal map merging."""
-        mapper = ThermalMapper(config.processing.dict())
+        mapper = ThermalMapper(config.processing.model_dump())
 
         # Create multiple thermal maps
         thermal_maps = []
@@ -132,7 +132,7 @@ class TestThermalMapper:
 
     def test_hotspot_detection_clustering(self, config, sample_thermal_data):
         """Test clustering-based hotspot detection."""
-        mapper = ThermalMapper(config.processing.dict())
+        mapper = ThermalMapper(config.processing.model_dump())
 
         hotspots = mapper.detect_hotspots(sample_thermal_data, method='clustering')
 

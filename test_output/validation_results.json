@@ -1,0 +1,13 @@
+{
+  "validation_type": "reference_comparison",
+  "total_reference_points": 10,
+  "valid_points": 10,
+  "accuracy": 100.0,
+  "precision": 1.3733588662809109,
+  "rmse": 1.3493867692173644,
+  "mae": 1.1360696144104008,
+  "r2": 0.9171539921583556,
+  "outliers": 0,
+  "issues": [],
+  "summary": "Excellent validation results"
+}

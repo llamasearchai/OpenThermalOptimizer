@@ -1,15 +1,8 @@
-"""Image processing module for OpenThermalOptimizer."""
+"""Processing package public API.
 
-from .calibration import ThermalCalibration
-from .alignment import ImageAlignment
-from .thermal_map import ThermalMapper
-from .validation import TemperatureValidator
-from .image_utils import ImageProcessor
+Do not eagerly import submodules to avoid requiring optional heavy deps
+at package import time. Import submodules directly as needed, e.g.:
+    from openthermaloptimizer.processing.calibration import ThermalCalibration
+"""
 
-__all__ = [
-    "ThermalCalibration",
-    "ImageAlignment",
-    "ThermalMapper",
-    "TemperatureValidator",
-    "ImageProcessor",
-]
+__all__ = []

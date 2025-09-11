@@ -11,14 +11,14 @@ class TestThermalCalibration:
 
     def test_calibration_initialization(self, config):
         """Test calibration initialization."""
-        calibration = ThermalCalibration(config.processing.dict())
+        calibration = ThermalCalibration(config.processing.model_dump())
 
         assert calibration.config is not None
         assert calibration.calibration_params == {}
 
     def test_radiance_to_temperature_conversion(self, config):
         """Test radiance to temperature conversion."""
-        calibration = ThermalCalibration(config.processing.dict())
+        calibration = ThermalCalibration(config.processing.model_dump())
 
         # Create mock radiance data
         radiance = np.array([1000.0, 2000.0, 3000.0])
@@ -38,7 +38,7 @@ class TestThermalCalibration:
 
     def test_calibrate_with_reference(self, config, sample_thermal_data, sample_reference_points):
         """Test calibration with reference points."""
-        calibration = ThermalCalibration(config.processing.dict())
+        calibration = ThermalCalibration(config.processing.model_dump())
 
         calibrated_data, metrics = calibration.calibrate_with_reference(
             sample_thermal_data,
@@ -59,7 +59,7 @@ class TestThermalCalibration:
 
     def test_bad_pixel_detection(self, config, sample_thermal_data):
         """Test bad pixel detection."""
-        calibration = ThermalCalibration(config.processing.dict())
+        calibration = ThermalCalibration(config.processing.model_dump())
 
         # Add some bad pixels (NaN values)
         test_data = sample_thermal_data.copy()
@@ -77,7 +77,7 @@ class TestThermalCalibration:
 
     def test_atmospheric_correction(self, config, sample_thermal_data):
         """Test atmospheric correction."""
-        calibration = ThermalCalibration(config.processing.dict())
+        calibration = ThermalCalibration(config.processing.model_dump())
 
         atmospheric_params = {
             'transmission': 0.85,

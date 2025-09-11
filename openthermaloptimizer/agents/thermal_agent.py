@@ -20,12 +20,12 @@ class ThermalOptimizationAgent:
 
     def __init__(self, openai_config: Optional[Dict[str, Any]] = None):
         """Initialize the thermal optimization agent."""
-        self.openai_config = openai_config or config.openai.dict()
+        self.openai_config = openai_config or config.openai.model_dump()
         self.client = OpenAI(api_key=self.openai_config.get('api_key'))
 
         # Initialize thermal processing components
-        self.thermal_mapper = ThermalMapper(config.processing.dict())
-        self.optimizer = GeneticOptimizer(config.optimization.dict())
+        self.thermal_mapper = ThermalMapper(config.processing.model_dump())
+        self.optimizer = GeneticOptimizer(config.optimization.model_dump())
 
         # Create the agent
         self.agent = self._create_agent()

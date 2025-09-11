@@ -1,0 +1,15 @@
+{
+  "satellite_thermal_map": {
+    "shape": null,
+    "metrics": {
+      "mean_temperature": 25.11274528503418,
+      "max_temperature": 51.625118255615234,
+      "min_temperature": 2.554703712463379,
+      "std_temperature": 5.138622760772705,
+      "thermal_range": 49.07041549682617,
+      "hot_spot_count": 5853
+    },
+    "hotspots": 5309,
+    "plumes": 9940
+  }
+}

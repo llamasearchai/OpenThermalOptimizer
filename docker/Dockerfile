@@ -68,8 +68,8 @@ FROM base as production
 COPY openthermaloptimizer/ ./openthermaloptimizer/
 COPY setup.py pyproject.toml README.md LICENSE ./
 
-# Install the package
-RUN pip install -e .
+# Install the package (non-editable for production)
+RUN pip install .
 
 # Change ownership
 RUN chown -R appuser:appuser /app

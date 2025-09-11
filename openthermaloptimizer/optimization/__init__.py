@@ -1,11 +1,10 @@
-"""Optimization module for OpenThermalOptimizer."""
+"""Optimization package public API.
 
-from .base import BaseOptimizer
-from .genetic import GeneticOptimizer
-from .objectives import ObjectiveFunctions
+Avoid importing heavy optional dependencies at package import time.
+Users should import concrete optimizers directly, e.g.:
+    from openthermaloptimizer.optimization.pso import PSOOptimizer
+"""
 
 __all__ = [
-    "BaseOptimizer",
-    "GeneticOptimizer",
-    "ObjectiveFunctions",
+    # Intentionally empty to prevent eager imports of optional deps.
 ]

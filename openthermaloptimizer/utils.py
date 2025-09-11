@@ -143,7 +143,7 @@ def save_results(data: Union[Dict, BaseModel, pd.DataFrame], output_path: Union[
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     if isinstance(data, BaseModel):
-        data = data.dict()
+        data = data.model_dump()
 
     if format.lower() == 'json':
         if isinstance(data, pd.DataFrame):

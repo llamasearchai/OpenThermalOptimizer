@@ -4,11 +4,8 @@ import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-try:
-    from pydantic_settings import BaseSettings
-    from pydantic import Field
-except ImportError:
-    from pydantic import BaseSettings, Field
+from pydantic_settings import BaseSettings
+from pydantic import Field
 
 
 class DatabaseConfig(BaseSettings):
@@ -35,6 +32,12 @@ class APIConfig(BaseSettings):
     debug: bool = Field(default=False, env="API_DEBUG")
     workers: int = Field(default=1, env="API_WORKERS")
     reload: bool = Field(default=False, env="API_RELOAD")
+    enable_metrics: bool = Field(default=True, env="API_ENABLE_METRICS")
+    request_max_size_mb: int = Field(default=50, env="API_REQUEST_MAX_SIZE_MB")
+    request_timeout_sec: int = Field(default=60, env="API_REQUEST_TIMEOUT_SEC")
+    require_api_key: bool = Field(default=False, env="API_REQUIRE_API_KEY")
+    api_key: Optional[str] = Field(default=None, env="API_API_KEY")
+    rate_limit_per_minute: int = Field(default=120, env="API_RATE_LIMIT_PER_MINUTE")
 
 
 class SatelliteConfig(BaseSettings):
